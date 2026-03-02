@@ -19,18 +19,6 @@ type SMTPService struct {
 	useTLS   bool
 }
 
-// NewSMTPService creates a new SMTP service instance
-// Parameters:
-//   - cfg: SMTP configuration from environment variables
-//
-// Example config:
-//
-//	SMTP_HOST=smtp.gmail.com
-//	SMTP_PORT=587
-//	SMTP_USER=your-email@gmail.com
-//	SMTP_PASSWORD=your-app-password
-//	SMTP_FROM=noreply@example.com
-//	SMTP_TLS=true
 func NewSMTPService(cfg config.SMTPConfig) *SMTPService {
 	return &SMTPService{
 		host:     cfg.Host,
@@ -42,32 +30,6 @@ func NewSMTPService(cfg config.SMTPConfig) *SMTPService {
 	}
 }
 
-// SendEmail sends an email to multiple recipients
-//
-// Parameters:
-//   - recipients: slice of email addresses (e.g., []string{"user@example.com", "admin@example.com"})
-//   - subject: email subject line
-//   - htmlBody: HTML version of the email body
-//   - textBody: Plain text version of the email body
-//
-// Returns:
-//   - error: nil if successful, error otherwise
-//
-// SMTP Flow:
-//  1. Build email headers (From, To, Subject, Content-Type)
-//  2. Combine headers + body into complete email message
-//  3. Connect to SMTP server with authentication
-//  4. Send the message to server
-//  5. Server delivers to all recipients
-//
-// Example:
-//
-//	err := smtpService.SendEmail(
-//	    []string{"user@example.com"},
-//	    "Welcome",
-//	    "<h1>Welcome!</h1>",
-//	    "Welcome!",
-//	)
 func (s *SMTPService) SendEmail(recipients []string, subject, htmlBody, textBody string) error {
 	// 1. Validate input
 	if len(recipients) == 0 {
@@ -148,18 +110,6 @@ func (s *SMTPService) SendEmail(recipients []string, subject, htmlBody, textBody
 	return nil
 }
 
-// SendEmailWithContext is an extended version with better error handling
-// This version is useful for:
-//   - Retries with timeout
-//   - Detailed error messages
-//   - Integration with worker pool
-//
-// Example:
-//
-//	result := smtpService.SendEmailWithContext(emailID, []string{"user@example.com"}, "Subject", "<h1>Hi</h1>", "Hi")
-//	if !result.Success {
-//	    log.Printf("Error sending %s: %s", emailID, result.Error)
-//	}
 type SendResult struct {
 	Success bool
 	Error   string
