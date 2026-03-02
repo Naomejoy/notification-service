@@ -72,7 +72,7 @@ definitions:
       summary:
         allOf:
         - $ref: '#/definitions/dto.RecipientSummary'
-        description: '✅ NEW: Recipient summary'
+        description: 'NEW: Recipient summary'
       template_id:
         type: string
       updated_at:
@@ -135,7 +135,7 @@ definitions:
           $ref: '#/definitions/dto.RecipientDetailDTO'
         type: array
       recipients:
-        description: '✅ NEW: Recipient details'
+        description: 'NEW: Recipient details'
         items:
           type: string
         type: array
@@ -154,9 +154,7 @@ definitions:
         - $ref: '#/definitions/dto.RecipientSummary'
         description: Counts
       template:
-        allOf:
-        - $ref: '#/definitions/dto.TemplateResponse'
-        description: Template info
+        $ref: '#/definitions/dto.TemplateResponse'
       template_id:
         type: string
       updated_at:
@@ -360,46 +358,6 @@ paths:
 
         **Single Email:** Include template_id, recipients, and variables. Returns single EmailResponse.
         **Batch Email:** Include "emails" array with multiple email objects. Each can have different template and recipients. Returns BatchEmailResponse.
-
-        **Smart Detection:** Automatically detects operation type based on request structure.
-        - If "emails" array present → Batch mode
-        - Otherwise → Single mode
-
-        **Single Email Example:**
-        ```json
-        {
-        "template_id": "e91d6bcd-765f-43a1-ba6e-792b71d3b394",
-        "recipients": ["user@example.com"],
-        "subject": "Welcome",
-        "priority": "HIGH",
-        "variables": {
-        "Name": "John",
-        "Email": "john@example.com",
-        "Date": "2026-02-27",
-        "ActivationLink": "https://example.com/activate"
-        }
-        }
-        ```
-
-        **Batch Email Example:**
-        ```json
-        {
-        "emails": [
-        {
-        "template_id": "e91d6bcd-765f-43a1-ba6e-792b71d3b394",
-        "recipients": ["alice@example.com"],
-        "subject": "Welcome Alice",
-        "variables": {"Name": "Alice", ...}
-        },
-        {
-        "template_id": "e91d6bcd-765f-43a1-ba6e-792b71d3b394",
-        "recipients": ["bob@example.com"],
-        "subject": "Welcome Bob",
-        "variables": {"Name": "Bob", ...}
-        }
-        ]
-        }
-        ```
       parameters:
       - description: Single or batch email request
         in: body
@@ -476,7 +434,7 @@ paths:
     get:
       consumes:
       - application/json
-      description: |-
+      description: |
         Retrieve complete information about a specific email including:
         - Full email details and body
         - All recipients with their individual statuses
@@ -491,8 +449,6 @@ paths:
         - When email was sent (if successful)
         - Error message (if failed)
         - Retry count for that recipient
-
-        **Use Case:** See which specific recipients failed and why
       parameters:
       - description: Email ID (UUID format)
         in: path

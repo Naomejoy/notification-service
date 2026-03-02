@@ -82,7 +82,7 @@ const docTemplate = `{
                 }
             },
             "post": {
-                "description": "Unified endpoint that handles both single and batch email operations with smart detection\n\n**Single Email:** Include template_id, recipients, and variables. Returns single EmailResponse.\n**Batch Email:** Include \"emails\" array with multiple email objects. Each can have different template and recipients. Returns BatchEmailResponse.\n\n**Smart Detection:** Automatically detects operation type based on request structure.\n- If \"emails\" array present → Batch mode\n- Otherwise → Single mode\n\n**Single Email Example:**\n` + "`" + `` + "`" + `` + "`" + `json\n{\n\"template_id\": \"e91d6bcd-765f-43a1-ba6e-792b71d3b394\",\n\"recipients\": [\"user@example.com\"],\n\"subject\": \"Welcome\",\n\"priority\": \"HIGH\",\n\"variables\": {\n\"Name\": \"John\",\n\"Email\": \"john@example.com\",\n\"Date\": \"2026-02-27\",\n\"ActivationLink\": \"https://example.com/activate\"\n}\n}\n` + "`" + `` + "`" + `` + "`" + `\n\n**Batch Email Example:**\n` + "`" + `` + "`" + `` + "`" + `json\n{\n\"emails\": [\n{\n\"template_id\": \"e91d6bcd-765f-43a1-ba6e-792b71d3b394\",\n\"recipients\": [\"alice@example.com\"],\n\"subject\": \"Welcome Alice\",\n\"variables\": {\"Name\": \"Alice\", ...}\n},\n{\n\"template_id\": \"e91d6bcd-765f-43a1-ba6e-792b71d3b394\",\n\"recipients\": [\"bob@example.com\"],\n\"subject\": \"Welcome Bob\",\n\"variables\": {\"Name\": \"Bob\", ...}\n}\n]\n}\n` + "`" + `` + "`" + `` + "`" + `",
+                "description": "Unified endpoint that handles both single and batch email operations with smart detection\n\n**Single Email:** Include template_id, recipients, and variables. Returns single EmailResponse.\n**Batch Email:** Include \"emails\" array with multiple email objects. Each can have different template and recipients. Returns BatchEmailResponse.",
                 "consumes": [
                     "application/json"
                 ],
@@ -134,7 +134,7 @@ const docTemplate = `{
         },
         "/api/v1/emails/{id}": {
             "get": {
-                "description": "Retrieve complete information about a specific email including:\n- Full email details and body\n- All recipients with their individual statuses\n- Per-recipient error messages\n- Recipient summary (sent, failed, pending, processing counts)\n- Associated template information\n- Retry count and error history\n\n**Recipient Details Include:**\n- Recipient email address\n- Delivery status (SENT, FAILED, PENDING, PROCESSING)\n- When email was sent (if successful)\n- Error message (if failed)\n- Retry count for that recipient\n\n**Use Case:** See which specific recipients failed and why",
+                "description": "Retrieve complete information about a specific email including:\n- Full email details and body\n- All recipients with their individual statuses\n- Per-recipient error messages\n- Recipient summary (sent, failed, pending, processing counts)\n- Associated template information\n- Retry count and error history\n\n**Recipient Details Include:**\n- Recipient email address\n- Delivery status (SENT, FAILED, PENDING, PROCESSING)\n- When email was sent (if successful)\n- Error message (if failed)\n- Retry count for that recipient\n",
                 "consumes": [
                     "application/json"
                 ],
@@ -751,7 +751,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "summary": {
-                    "description": "✅ NEW: Recipient summary",
+                    "description": "NEW: Recipient summary",
                     "allOf": [
                         {
                             "$ref": "#/definitions/dto.RecipientSummary"
@@ -852,7 +852,7 @@ const docTemplate = `{
                     }
                 },
                 "recipients": {
-                    "description": "✅ NEW: Recipient details",
+                    "description": "NEW: Recipient details",
                     "type": "array",
                     "items": {
                         "type": "string"
@@ -882,12 +882,7 @@ const docTemplate = `{
                     ]
                 },
                 "template": {
-                    "description": "Template info",
-                    "allOf": [
-                        {
-                            "$ref": "#/definitions/dto.TemplateResponse"
-                        }
-                    ]
+                    "$ref": "#/definitions/dto.TemplateResponse"
                 },
                 "template_id": {
                     "type": "string"

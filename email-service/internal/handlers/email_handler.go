@@ -84,54 +84,12 @@ func buildRecipientDetails(recipients []models.EmailRecipient) []dto.RecipientDe
 	return details
 }
 
-// ==================== UNIFIED Send Email Endpoint ====================
-
 // SendEmail godoc
 // @Summary      Send email - Single or Batch
 // @Description  Unified endpoint that handles both single and batch email operations with smart detection
 // @Description
 // @Description  **Single Email:** Include template_id, recipients, and variables. Returns single EmailResponse.
 // @Description  **Batch Email:** Include "emails" array with multiple email objects. Each can have different template and recipients. Returns BatchEmailResponse.
-// @Description
-// @Description  **Smart Detection:** Automatically detects operation type based on request structure.
-// @Description  - If "emails" array present → Batch mode
-// @Description  - Otherwise → Single mode
-// @Description
-// @Description  **Single Email Example:**
-// @Description  ```json
-// @Description  {
-// @Description    "template_id": "e91d6bcd-765f-43a1-ba6e-792b71d3b394",
-// @Description    "recipients": ["user@example.com"],
-// @Description    "subject": "Welcome",
-// @Description    "priority": "HIGH",
-// @Description    "variables": {
-// @Description      "Name": "John",
-// @Description      "Email": "john@example.com",
-// @Description      "Date": "2026-02-27",
-// @Description      "ActivationLink": "https://example.com/activate"
-// @Description    }
-// @Description  }
-// @Description  ```
-// @Description
-// @Description  **Batch Email Example:**
-// @Description  ```json
-// @Description  {
-// @Description    "emails": [
-// @Description      {
-// @Description        "template_id": "e91d6bcd-765f-43a1-ba6e-792b71d3b394",
-// @Description        "recipients": ["alice@example.com"],
-// @Description        "subject": "Welcome Alice",
-// @Description        "variables": {"Name": "Alice", ...}
-// @Description      },
-// @Description      {
-// @Description        "template_id": "e91d6bcd-765f-43a1-ba6e-792b71d3b394",
-// @Description        "recipients": ["bob@example.com"],
-// @Description        "subject": "Welcome Bob",
-// @Description        "variables": {"Name": "Bob", ...}
-// @Description      }
-// @Description    ]
-// @Description  }
-// @Description  ```
 // @Tags         Emails
 // @Accept       json
 // @Produce      json
@@ -155,13 +113,10 @@ func (h *EmailHandler) SendEmail(c *gin.Context) {
 		return
 	}
 
-	// ✅ Smart detection: Check if it's batch request (has "emails" array)
 	if len(req.Emails) > 0 {
 		h.sendBatchEmails(c, req.Emails)
 		return
 	}
-
-	// ✅ Otherwise send single email
 	h.sendSingleEmail(c, req)
 }
 
@@ -180,7 +135,7 @@ func (h *EmailHandler) sendSingleEmail(c *gin.Context, req dto.SendEmailRequest)
 	// Fetch template
 	template, err := h.templateService.GetTemplateByID(req.TemplateID)
 	if err != nil {
-		log.Printf("❌ Failed to fetch template: %v", err)
+		log.Printf(" Failed to fetch template: %v", err)
 		c.JSON(http.StatusInternalServerError, dto.ErrorResponse{
 			Error:      "template_error",
 			Message:    "Failed to fetch template",
@@ -222,7 +177,7 @@ func (h *EmailHandler) sendSingleEmail(c *gin.Context, req dto.SendEmailRequest)
 	// Render template
 	htmlBody, renderErr := h.templateRendererService.RenderTemplate(template, variables)
 	if renderErr != nil {
-		log.Printf("❌ Failed to render template: %v", renderErr)
+		log.Printf(" Failed to render template: %v", renderErr)
 		c.JSON(http.StatusBadRequest, dto.ErrorResponse{
 			Error:      "render_error",
 			Message:    renderErr.Error(),
@@ -258,7 +213,7 @@ func (h *EmailHandler) sendSingleEmail(c *gin.Context, req dto.SendEmailRequest)
 
 	// Save to database with recipients
 	if err := h.emailService.CreateEmailWithRecipients(email, req.Recipients); err != nil {
-		log.Printf("❌ Failed to create email: %v", err)
+		log.Printf("Failed to create email: %v", err)
 		c.JSON(http.StatusInternalServerError, dto.ErrorResponse{
 			Error:      "database_error",
 			Message:    "Failed to create email",
@@ -270,10 +225,10 @@ func (h *EmailHandler) sendSingleEmail(c *gin.Context, req dto.SendEmailRequest)
 
 	// Publish to Kafka
 	if err := h.kafkaProducer.PublishEmail(email); err != nil {
-		log.Printf("⚠️ Failed to publish to Kafka: %v", err)
+		log.Printf("Failed to publish to Kafka: %v", err)
 	}
 
-	// ✅ Return single email response
+	//  Return single email response
 	c.JSON(http.StatusAccepted, dto.EmailResponse{
 		ID:              email.ID,
 		Status:          string(email.Status),
@@ -283,7 +238,7 @@ func (h *EmailHandler) sendSingleEmail(c *gin.Context, req dto.SendEmailRequest)
 		CreatedAt:       email.CreatedAt,
 	})
 
-	log.Printf("✅ Email %s queued (priority: %s, recipients: %d)", email.ID, email.Priority, len(req.Recipients))
+	log.Printf("Email %s queued (priority: %s, recipients: %d)", email.ID, email.Priority, len(req.Recipients))
 }
 
 func (h *EmailHandler) sendBatchEmails(c *gin.Context, emailRequests []dto.SendEmailRequest) {
@@ -323,7 +278,7 @@ func (h *EmailHandler) sendBatchEmails(c *gin.Context, emailRequests []dto.SendE
 		})
 	}
 
-	// ✅ Return batch response
+	//  Return batch response
 	c.JSON(http.StatusAccepted, dto.BatchEmailResponse{
 		TotalCount:   len(emailRequests),
 		SuccessCount: successCount,
@@ -390,8 +345,6 @@ func (h *EmailHandler) processSingleEmail(req dto.SendEmailRequest) (*models.Ema
 	return email, nil
 }
 
-// ==================== Get All Emails ====================
-
 // GetAllEmails godoc
 // @Summary      List all emails with pagination and filtering
 // @Description  Retrieve a paginated list of all emails with advanced filtering and search capabilities
@@ -432,7 +385,7 @@ func (h *EmailHandler) GetAllEmails(c *gin.Context) {
 
 	emails, total, err := h.emailService.ListEmails(pagination, filters)
 	if err != nil {
-		log.Printf("❌ Failed to list emails: %v", err)
+		log.Printf(" Failed to list emails: %v", err)
 		c.JSON(http.StatusInternalServerError, dto.ErrorResponse{
 			Error:      "database_error",
 			Message:    "Failed to fetch emails",
@@ -445,7 +398,7 @@ func (h *EmailHandler) GetAllEmails(c *gin.Context) {
 	pagination.Total = total
 	pagination.Pages = utils.CalculatePages(total, pagination.PageSize)
 
-	// ✅ Convert to EmailListItem with recipient summary
+	// Convert to EmailListItem with recipient summary
 	var emailItems []dto.EmailListItem
 	for _, email := range emails {
 		emailItems = append(emailItems, dto.EmailListItem{
@@ -470,8 +423,6 @@ func (h *EmailHandler) GetAllEmails(c *gin.Context) {
 	})
 }
 
-// ==================== Get Email by ID ====================
-
 // GetEmail godoc
 // @Summary      Get detailed email information
 // @Description  Retrieve complete information about a specific email including:
@@ -489,7 +440,6 @@ func (h *EmailHandler) GetAllEmails(c *gin.Context) {
 // @Description  - Error message (if failed)
 // @Description  - Retry count for that recipient
 // @Description
-// @Description  **Use Case:** See which specific recipients failed and why
 // @Tags         Emails
 // @Accept       json
 // @Produce      json
@@ -533,13 +483,13 @@ func (h *EmailHandler) GetEmail(c *gin.Context) {
 		return
 	}
 
-	// ✅ Get simple recipient email list
+	// Get simple recipient email list
 	recipientEmails, _ := email.GetRecipientsEmails()
 
-	// ✅ Build detailed recipient info
+	// Build detailed recipient info
 	recipientDetails := buildRecipientDetails(email.EmailRecipients)
 
-	// ✅ Build recipient summary
+	// Build recipient summary
 	summary := buildRecipientSummary(email.EmailRecipients)
 
 	// Fetch template details
@@ -580,8 +530,6 @@ func (h *EmailHandler) GetEmail(c *gin.Context) {
 		Template:         templateResponse,
 	})
 }
-
-// ==================== Cancel Email ====================
 
 // CancelEmail godoc
 // @Summary      Cancel a pending email
@@ -650,7 +598,7 @@ func (h *EmailHandler) CancelEmail(c *gin.Context) {
 	}
 
 	if err := h.emailService.CancelEmail(id); err != nil {
-		log.Printf("❌ Failed to cancel email: %v", err)
+		log.Printf("Failed to cancel email: %v", err)
 		c.JSON(http.StatusInternalServerError, dto.ErrorResponse{
 			Error:      "database_error",
 			Message:    "Failed to cancel email",
@@ -765,12 +713,12 @@ func (h *EmailHandler) RetryEmail(c *gin.Context) {
 	// Re-publish to Kafka
 	email.Status = models.StatusPending
 	if err := h.kafkaProducer.PublishEmail(email); err != nil {
-		log.Printf("⚠️ Failed to publish to Kafka: %v", err)
+		log.Printf(" Failed to publish to Kafka: %v", err)
 	}
 
 	c.JSON(http.StatusOK, dto.SuccessResponse{
 		Message: "Email queued for retry",
 	})
 
-	log.Printf("✅ Email %s queued for retry", id)
+	log.Printf("Email %s queued for retry", id)
 }

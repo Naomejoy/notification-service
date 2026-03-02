@@ -9,7 +9,6 @@ import (
 	"gorm.io/gorm"
 )
 
-// PaginationParams holds pagination parameters
 type PaginationParams struct {
 	Page     int   `json:"page"`
 	PageSize int   `json:"page_size"`
@@ -22,14 +21,12 @@ func GetPaginationParams(c *gin.Context) PaginationParams {
 	page := 1
 	pageSize := 10
 
-	// Parse page from query
 	if p := c.Query("page"); p != "" {
 		if parsedPage, err := strconv.Atoi(p); err == nil && parsedPage > 0 {
 			page = parsedPage
 		}
 	}
 
-	// Parse page size from query
 	if ps := c.Query("page_size"); ps != "" {
 		if parsedSize, err := strconv.Atoi(ps); err == nil && parsedSize > 0 && parsedSize <= 100 {
 			pageSize = parsedSize
