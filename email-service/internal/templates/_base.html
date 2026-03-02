@@ -6,10 +6,10 @@
     <title>{{.Subject}}</title>
     <style>
         body {
-            font-family: Arial, sans-serif;
+            font-family: 'Segoe UI', Arial, sans-serif;
             margin: 0;
             padding: 0;
-            background-color: #f4f4f4;
+            background-color: #f0f2f5;
         }
         .email-container {
             max-width: 600px;
@@ -17,53 +17,88 @@
             background-color: #ffffff;
             border-radius: 8px;
             overflow: hidden;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 12px rgba(0,61,122,0.1);
         }
         .email-header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            padding: 30px 20px;
+            background: linear-gradient(135deg, #003d7a 0%, #0066cc 100%);
+            padding: 35px 20px;
             text-align: center;
+            border-bottom: 4px solid #ff6b35;
         }
         .email-header img {
-            max-width: 150px;
+            max-width: 200px;
             height: auto;
+            filter: brightness(0) invert(1);
         }
         .email-body {
             padding: 40px 30px;
             color: #333333;
-            line-height: 1.6;
+            line-height: 1.7;
+        }
+        .email-body h1, .email-body h2, .email-body h3 {
+            color: #003d7a;
+        }
+        .email-body a {
+            color: #0066cc;
+            text-decoration: none;
+        }
+        .email-body a:hover {
+            text-decoration: underline;
         }
         .email-footer {
-            background-color: #f8f9fa;
-            padding: 20px;
+            background-color: #003d7a;
+            padding: 25px 20px;
             text-align: center;
             font-size: 12px;
-            color: #6c757d;
-            border-top: 1px solid #e9ecef;
+            color: #b3d1ff;
+            border-top: 1px solid #0066cc;
         }
         .email-footer img {
-            max-width: 100px;
-            margin-top: 10px;
+            max-width: 140px;
+            margin-bottom: 15px;
+            filter: brightness(0) invert(1);
+        }
+        .email-footer p {
+            margin: 8px 0;
+            color: #b3d1ff;
+        }
+        .email-footer a {
+            color: #b3d1ff;
+            text-decoration: none;
+            margin: 0 8px;
+        }
+        .email-footer a:hover {
+            color: #ffffff;
+            text-decoration: underline;
         }
         .btn {
             display: inline-block;
-            padding: 12px 30px;
-            background-color: #667eea;
-            color: #ffffff;
+            padding: 14px 35px;
+            background-color: #ff6b35;
+            color: #ffffff !important;
             text-decoration: none;
-            border-radius: 5px;
+            border-radius: 6px;
             margin: 20px 0;
+            font-weight: 600;
+            box-shadow: 0 3px 8px rgba(255,107,53,0.3);
+            transition: all 0.3s ease;
         }
         .btn:hover {
-            background-color: #5568d3;
+            background-color: #e65a2b;
+            box-shadow: 0 4px 12px rgba(255,107,53,0.4);
+            transform: translateY(-2px);
+        }
+        .aims-accent {
+            color: #ff6b35;
+            font-weight: 600;
         }
     </style>
 </head>
 <body>
     <div class="email-container">
-        <!-- Header with Company Logo -->
+        <!-- Header with AIMS Logo -->
         <div class="email-header">
-            <img src="https://your-cdn.com/company-logo.png" alt="Company Logo">
+            <img src="c:\Users\kanya\Downloads\AIMS-RWANDA-logo-PRINT-RGB-1536x283.jpg" alt="AIMS Rwanda">
         </div>
 
         <!-- Email Body Content -->
@@ -71,14 +106,18 @@
             {{.Content}}
         </div>
 
-        <!-- Footer with AIMS Logo -->
+        <!-- Footer with AIMS Branding -->
         <div class="email-footer">
-            <p>&copy; 2024 Your Company. All rights reserved.</p>
-            <p>Powered by</p>
-            <img src="https://your-cdn.com/aims-logo.png" alt="AIMS Logo">
+            <img src="https://aims.ac.rw/wp-content/uploads/2023/04/AIMS-RWANDA-logo-PRINT-RGB-1536x283.jpg" alt="AIMS Rwanda">
+            <p><strong>African Institute for Mathematical Sciences</strong></p>
+            <p>Building Mathematical Excellence for Africa's Future</p>
             <p style="margin-top: 15px;">
-                <a href="https://yourcompany.com/unsubscribe" style="color: #6c757d; text-decoration: none;">Unsubscribe</a> |
-                <a href="https://yourcompany.com/privacy" style="color: #6c757d; text-decoration: none;">Privacy Policy</a>
+                <a href="https://aims.ac.rw">Website</a> |
+                <a href="https://aims.ac.rw/contact">Contact</a> |
+                <a href="{{.UnsubscribeLink}}">Unsubscribe</a>
+            </p>
+            <p style="margin-top: 12px; font-size: 11px; color: #8cb3e6;">
+                &copy; 2024 AIMS Rwanda. All rights reserved.
             </p>
         </div>
     </div>

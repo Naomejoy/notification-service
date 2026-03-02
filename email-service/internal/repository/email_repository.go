@@ -191,7 +191,7 @@ func (r *EmailRepository) GetPendingRecipientsByEmail(emailID uuid.UUID) ([]mode
 	return recipients, err
 }
 
-// ✅ NEW METHOD: ResetFailedRecipientsForRetry
+// ResetFailedRecipientsForRetry
 func (r *EmailRepository) ResetFailedRecipientsForRetry(emailID uuid.UUID) error {
 	result := r.db.Model(&models.EmailRecipient{}).
 		Where("email_id = ? AND status = ?", emailID, models.StatusFailed).
@@ -210,17 +210,13 @@ func (r *EmailRepository) ResetFailedRecipientsForRetry(emailID uuid.UUID) error
 	return nil
 }
 
-////////////////////////////////////////////////////////////
-//////////////////// BATCH OPERATIONS //////////////////////
-////////////////////////////////////////////////////////////
-
 // GetPendingEmailsByPriority for worker
 
 func (r *EmailRepository) GetPendingEmailsByPriority(limit int) ([]models.Email, error) {
 	var emails []models.Email
 
 	err := r.db.
-		Preload("EmailRecipients", "status = ?", models.StatusPending). // ✅ CHANGED: Filter pending only
+		Preload("EmailRecipients", "status = ?", models.StatusPending).
 		Where("status = ?", models.StatusPending).
 		Where("scheduled_at IS NULL OR scheduled_at <= ?", time.Now()).
 		Order(`
@@ -238,7 +234,7 @@ func (r *EmailRepository) GetPendingEmailsByPriority(limit int) ([]models.Email,
 	return emails, err
 }
 
-// DeleteEmail deletes email + recipients (if FK cascade enabled)
+// DeleteEmail
 func (r *EmailRepository) DeleteEmail(id uuid.UUID) error {
 	return r.db.Delete(&models.Email{}, "id = ?", id).Error
 }
