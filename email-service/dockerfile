@@ -1,0 +1,92 @@
+# # Stage 1: Build
+# FROM golang:1.26-alpine AS builder
+# WORKDIR /app
+
+# # Install dependencies
+# RUN apk add --no-cache git
+
+# # Copy go mod files
+# COPY go.mod go.sum ./
+
+# # Download dependencies
+# RUN go mod download
+
+# # Copy source code
+# COPY . .
+
+# # Build application
+# RUN CGO_ENABLED=0 GOOS=linux go build -o server ./cmd/server
+
+# # Stage 2: Runtime
+# FROM alpine:3.18
+
+# WORKDIR /app
+
+# # Install runtime dependencies
+# RUN apk add --no-cache ca-certificates curl
+
+# # Copy binary from builder
+# COPY --from=builder /app/server .
+
+# # Copy template files
+# COPY --from=builder /app/internal/templates ./internal/templates
+# # Copy migrations (if needed)
+# COPY --from=builder /app/migrations ./migrations
+
+
+# # Expose port
+# EXPOSE 8083
+
+# # Health check
+# HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+#     CMD curl -f http://localhost:8083/health || exit 1
+
+# # Run application
+# CMD ["./server"]
+
+
+# Stage 1: Build
+FROM golang:1.26-alpine AS builder
+WORKDIR /app
+
+# Install dependencies
+RUN apk add --no-cache git
+
+# Copy go mod files
+COPY go.mod go.sum ./
+
+# Download dependencies
+RUN go mod download
+
+# Copy source code
+COPY . .
+
+# Build application
+RUN CGO_ENABLED=0 GOOS=linux go build -o server ./cmd/server
+
+# Stage 2: Runtime
+FROM alpine:3.18
+
+WORKDIR /app
+
+# Install runtime dependencies
+RUN apk add --no-cache ca-certificates curl
+
+# Copy binary from builder
+COPY --from=builder /app/server .
+
+# Copy template files
+COPY --from=builder /app/internal/templates ./internal/templates
+# Copy migrations (if needed)
+COPY --from=builder /app/migrations ./migrations
+
+
+# Expose port
+EXPOSE 8083
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+    CMD curl -f http://localhost:8083/health || exit 1
+
+# Run application
+CMD ["./server"]

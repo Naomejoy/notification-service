@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.Subject}}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        .email-container {
+            max-width: 600px;
+            margin: 20px auto;
+            background-color: #ffffff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .email-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px 20px;
+            text-align: center;
+        }
+        .email-header img {
+            max-width: 150px;
+            height: auto;
+        }
+        .email-body {
+            padding: 40px 30px;
+            color: #333333;
+            line-height: 1.6;
+        }
+        .email-footer {
+            background-color: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            font-size: 12px;
+            color: #6c757d;
+            border-top: 1px solid #e9ecef;
+        }
+        .email-footer img {
+            max-width: 100px;
+            margin-top: 10px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background-color: #667eea;
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .btn:hover {
+            background-color: #5568d3;
+        }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <!-- Header with Company Logo -->
+        <div class="email-header">
+            <img src="https://your-cdn.com/company-logo.png" alt="Company Logo">
+        </div>
+
+        <!-- Email Body Content -->
+        <div class="email-body">
+            {{.Content}}
+        </div>
+
+        <!-- Footer with AIMS Logo -->
+        <div class="email-footer">
+            <p>&copy; 2024 Your Company. All rights reserved.</p>
+            <p>Powered by</p>
+            <img src="https://your-cdn.com/aims-logo.png" alt="AIMS Logo">
+            <p style="margin-top: 15px;">
+                <a href="https://yourcompany.com/unsubscribe" style="color: #6c757d; text-decoration: none;">Unsubscribe</a> |
+                <a href="https://yourcompany.com/privacy" style="color: #6c757d; text-decoration: none;">Privacy Policy</a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>

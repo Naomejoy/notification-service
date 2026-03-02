@@ -1,0 +1,821 @@
+basePath: /
+definitions:
+  dto.BatchEmailError:
+    properties:
+      email:
+        type: string
+      error:
+        type: string
+      index:
+        type: integer
+      message:
+        type: string
+    type: object
+  dto.BatchEmailResponse:
+    properties:
+      emails:
+        items:
+          $ref: '#/definitions/dto.EmailResponse'
+        type: array
+      errors:
+        items:
+          $ref: '#/definitions/dto.BatchEmailError'
+        type: array
+      failure_count:
+        type: integer
+      success_count:
+        type: integer
+      total_count:
+        type: integer
+    type: object
+  dto.CreateTemplateRequest:
+    properties:
+      html_body:
+        type: string
+      name:
+        type: string
+      status:
+        enum:
+        - ACTIVE
+        - INACTIVE
+        type: string
+      title:
+        type: string
+      variables:
+        additionalProperties: true
+        type: object
+    required:
+    - html_body
+    - name
+    - title
+    type: object
+  dto.EmailListItem:
+    properties:
+      created_at:
+        type: string
+      error_message:
+        type: string
+      id:
+        type: string
+      priority:
+        type: string
+      retry_count:
+        type: integer
+      scheduled_at:
+        type: string
+      sent_at:
+        type: string
+      status:
+        type: string
+      subject:
+        type: string
+      summary:
+        allOf:
+        - $ref: '#/definitions/dto.RecipientSummary'
+        description: '✅ NEW: Recipient summary'
+      template_id:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  dto.EmailListResponse:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/dto.EmailListItem'
+        type: array
+      pagination:
+        $ref: '#/definitions/utils.PaginationParams'
+    type: object
+  dto.EmailResponse:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: string
+      message:
+        type: string
+      priority:
+        type: string
+      recipients_count:
+        type: integer
+      status:
+        type: string
+    type: object
+  dto.ErrorResponse:
+    properties:
+      error:
+        type: string
+      message:
+        type: string
+      status_code:
+        type: integer
+      timestamp:
+        type: string
+    type: object
+  dto.GetEmailResponse:
+    properties:
+      body:
+        type: string
+      created_at:
+        type: string
+      custom_text:
+        type: string
+      error_message:
+        type: string
+      id:
+        type: string
+      max_retries:
+        type: integer
+      priority:
+        type: string
+      recipient_details:
+        description: Detailed info per recipient
+        items:
+          $ref: '#/definitions/dto.RecipientDetailDTO'
+        type: array
+      recipients:
+        description: '✅ NEW: Recipient details'
+        items:
+          type: string
+        type: array
+      retry_count:
+        type: integer
+      scheduled_at:
+        type: string
+      sent_at:
+        type: string
+      status:
+        type: string
+      subject:
+        type: string
+      summary:
+        allOf:
+        - $ref: '#/definitions/dto.RecipientSummary'
+        description: Counts
+      template:
+        allOf:
+        - $ref: '#/definitions/dto.TemplateResponse'
+        description: Template info
+      template_id:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  dto.RecipientDetailDTO:
+    properties:
+      created_at:
+        type: string
+      email:
+        type: string
+      error_message:
+        type: string
+      id:
+        type: string
+      retry_count:
+        type: integer
+      sent_at:
+        type: string
+      status:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  dto.RecipientSummary:
+    properties:
+      failed_count:
+        type: integer
+      pending_count:
+        type: integer
+      processing_count:
+        type: integer
+      sent_count:
+        type: integer
+      total_recipients:
+        type: integer
+    type: object
+  dto.SendEmailRequest:
+    properties:
+      custom_text:
+        type: string
+      emails:
+        items:
+          $ref: '#/definitions/dto.SendEmailRequest'
+        type: array
+      priority:
+        enum:
+        - LOW
+        - NORMAL
+        - HIGH
+        - URGENT
+        type: string
+      recipients:
+        items:
+          type: string
+        type: array
+      scheduled_at:
+        type: string
+      subject:
+        type: string
+      template_id:
+        type: string
+      variables:
+        additionalProperties: true
+        type: object
+    type: object
+  dto.SuccessResponse:
+    properties:
+      data: {}
+      message:
+        type: string
+    type: object
+  dto.TemplateListResponse:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/dto.TemplateResponse'
+        type: array
+      pagination:
+        $ref: '#/definitions/utils.PaginationParams'
+    type: object
+  dto.TemplateResponse:
+    properties:
+      created_at:
+        type: string
+      html_body:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      status:
+        type: string
+      title:
+        type: string
+      updated_at:
+        type: string
+      variables:
+        additionalProperties: true
+        type: object
+    type: object
+  dto.UpdateTemplateRequest:
+    properties:
+      html_body:
+        type: string
+      status:
+        enum:
+        - ACTIVE
+        - INACTIVE
+        type: string
+      title:
+        type: string
+      variables:
+        additionalProperties: true
+        type: object
+    type: object
+  utils.PaginationParams:
+    properties:
+      page:
+        type: integer
+      page_size:
+        type: integer
+      pages:
+        type: integer
+      total:
+        type: integer
+    type: object
+host: localhost:8083
+info:
+  contact:
+    email: support@example.com
+    name: API Support
+  description: Production-grade Email Notification Service for sending transactional
+    emails
+  license:
+    name: MIT
+  title: Email Notification Service API
+  version: "1.0"
+paths:
+  /api/v1/emails:
+    get:
+      consumes:
+      - application/json
+      description: |-
+        Retrieve a paginated list of all emails with advanced filtering and search capabilities
+
+        **Pagination Parameters:**
+        - page: Page number (default: 1, min: 1)
+        - page_size: Items per page (default: 10, max: 100)
+
+        - priority: Filter by priority (LOW, NORMAL, HIGH, URGENT)
+        - search: Search in email subject line
+
+
+        **Example Queries:**
+        - /emails?page=1&page_size=20
+        - /emails?page=1&page_size=10&status=FAILED
+        - /emails?page=1&page_size=10&priority=URGENT
+        - /emails?page=1&page_size=10&search=Welcome
+        - /emails?page=1&page_size=10&status=PENDING&priority=HIGH
+      parameters:
+      - description: 'Page number (default: 1)'
+        in: query
+        name: page
+        type: integer
+      - description: 'Items per page (default: 10, max: 100)'
+        in: query
+        name: page_size
+        type: integer
+      - description: 'Filter by status: PENDING, SENT, FAILED, PROCESSING, CANCELLED'
+        in: query
+        name: status
+        type: string
+      - description: 'Filter by priority: LOW, NORMAL, HIGH, URGENT'
+        in: query
+        name: priority
+        type: string
+      - description: Search in email subject
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Email list with pagination info
+          schema:
+            $ref: '#/definitions/dto.EmailListResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      summary: List all emails with pagination and filtering
+      tags:
+      - Emails
+    post:
+      consumes:
+      - application/json
+      description: |-
+        Unified endpoint that handles both single and batch email operations with smart detection
+
+        **Single Email:** Include template_id, recipients, and variables. Returns single EmailResponse.
+        **Batch Email:** Include "emails" array with multiple email objects. Each can have different template and recipients. Returns BatchEmailResponse.
+
+        **Smart Detection:** Automatically detects operation type based on request structure.
+        - If "emails" array present → Batch mode
+        - Otherwise → Single mode
+
+        **Single Email Example:**
+        ```json
+        {
+        "template_id": "e91d6bcd-765f-43a1-ba6e-792b71d3b394",
+        "recipients": ["user@example.com"],
+        "subject": "Welcome",
+        "priority": "HIGH",
+        "variables": {
+        "Name": "John",
+        "Email": "john@example.com",
+        "Date": "2026-02-27",
+        "ActivationLink": "https://example.com/activate"
+        }
+        }
+        ```
+
+        **Batch Email Example:**
+        ```json
+        {
+        "emails": [
+        {
+        "template_id": "e91d6bcd-765f-43a1-ba6e-792b71d3b394",
+        "recipients": ["alice@example.com"],
+        "subject": "Welcome Alice",
+        "variables": {"Name": "Alice", ...}
+        },
+        {
+        "template_id": "e91d6bcd-765f-43a1-ba6e-792b71d3b394",
+        "recipients": ["bob@example.com"],
+        "subject": "Welcome Bob",
+        "variables": {"Name": "Bob", ...}
+        }
+        ]
+        }
+        ```
+      parameters:
+      - description: Single or batch email request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.SendEmailRequest'
+      produces:
+      - application/json
+      responses:
+        "202":
+          description: Batch emails processed successfully
+          schema:
+            $ref: '#/definitions/dto.BatchEmailResponse'
+        "400":
+          description: Invalid request format or missing recipients
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Template not found or inactive
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      summary: Send email - Single or Batch
+      tags:
+      - Emails
+  /api/v1/emails/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: |-
+        Cancel an email that is in PENDING status and has not been sent yet
+
+        **Restrictions:**
+        - Only emails with status PENDING can be cancelled
+        - Cannot cancel emails that are SENT, FAILED, PROCESSING, or CANCELLED
+        - All associated recipients will be marked as CANCELLED
+
+        **When to use:**
+        - User wants to cancel a queued email before it's sent
+
+        **Note:** Once cancelled, an email cannot be retried
+      parameters:
+      - description: Email ID (UUID format)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Email successfully cancelled
+          schema:
+            $ref: '#/definitions/dto.SuccessResponse'
+        "400":
+          description: Email not in PENDING status or invalid ID format
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Email not found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      summary: Cancel a pending email
+      tags:
+      - Emails
+    get:
+      consumes:
+      - application/json
+      description: |-
+        Retrieve complete information about a specific email including:
+        - Full email details and body
+        - All recipients with their individual statuses
+        - Per-recipient error messages
+        - Recipient summary (sent, failed, pending, processing counts)
+        - Associated template information
+        - Retry count and error history
+
+        **Recipient Details Include:**
+        - Recipient email address
+        - Delivery status (SENT, FAILED, PENDING, PROCESSING)
+        - When email was sent (if successful)
+        - Error message (if failed)
+        - Retry count for that recipient
+
+        **Use Case:** See which specific recipients failed and why
+      parameters:
+      - description: Email ID (UUID format)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Complete email details with recipient breakdown
+          schema:
+            $ref: '#/definitions/dto.GetEmailResponse'
+        "400":
+          description: Invalid email ID format
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Email not found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      summary: Get detailed email information
+      tags:
+      - Emails
+  /api/v1/emails/{id}/retry:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        Retry sending a failed email by resetting it to PENDING status
+
+        **How it works:**
+        - Resets email status to PENDING
+        - Resets all FAILED recipients to PENDING
+        - Republishes email to message queue
+        - Workers will pick up and retry sending
+
+        **Restrictions:**
+        - Only emails with status FAILED can be retried
+        - Cannot retry PENDING, SENT, PROCESSING, or CANCELLED emails
+
+        **Per-Recipient Retry:**
+        - Only recipients that failed will be retried
+        - Successfully sent recipients are NOT retried
+        - Failed recipients are reset to PENDING status
+
+        **When to use:**
+        - Network temporarily failed, now recovered
+        - Recipient email server was temporarily down
+        - After fixing recipient email address issues
+        - When retry count hasn't reached max_retries
+
+        **Example Response:** Email with 3 recipients where 2 failed
+        - Before: Email status=FAILED, 1 recipient SENT, 2 FAILED
+        - After /retry: Email status=PENDING, 1 SENT, 2 PENDING (ready for retry)
+      parameters:
+      - description: Email ID (UUID format)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Email successfully queued for retry
+          schema:
+            $ref: '#/definitions/dto.SuccessResponse'
+        "400":
+          description: Email not in FAILED status or invalid ID format
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Email not found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      summary: Retry a failed email
+      tags:
+      - Emails
+  /api/v1/templates:
+    get:
+      consumes:
+      - application/json
+      description: Get paginated list of templates with optional filters
+      parameters:
+      - description: Filter by status (ACTIVE, INACTIVE)
+        in: query
+        name: status
+        type: string
+      - description: Search in name and title
+        in: query
+        name: search
+        type: string
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Page size
+        in: query
+        name: page_size
+        type: integer
+      - default: created_at
+        description: Sort field
+        in: query
+        name: sort_by
+        type: string
+      - default: desc
+        description: Sort order
+        in: query
+        name: sort_order
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.TemplateListResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: List Templates
+      tags:
+      - Templates
+    post:
+      consumes:
+      - application/json
+      description: Create a new email template with HTML body and variable placeholders
+      parameters:
+      - description: Template request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateTemplateRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.TemplateResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Template
+      tags:
+      - Templates
+  /api/v1/templates/{id}:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve template details by ID
+      parameters:
+      - description: Template ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.TemplateResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Template
+      tags:
+      - Templates
+    put:
+      consumes:
+      - application/json
+      description: Update an existing template
+      parameters:
+      - description: Template ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Update template request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdateTemplateRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.TemplateResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Template
+      tags:
+      - Templates
+  /api/v1/templates/{id}/preview:
+    post:
+      consumes:
+      - application/json
+      description: Render template with sample variables
+      parameters:
+      - description: Template ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sample variables
+        in: body
+        name: variables
+        required: true
+        schema:
+          additionalProperties: true
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Preview Template
+      tags:
+      - Templates
+  /api/v1/templates/name/{name}:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve template details by name
+      parameters:
+      - description: Template name
+        in: path
+        name: name
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.TemplateResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Template by Name
+      tags:
+      - Templates
+schemes:
+- http
+- https
+swagger: "2.0"

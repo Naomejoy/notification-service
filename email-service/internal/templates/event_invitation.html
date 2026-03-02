@@ -1,0 +1,29 @@
+Invitation to {{.EventName}} - {{.CompanyName}}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Event Invitation</title>
+</head>
+<body style="font-family: Arial, sans-serif; background-color:#f4f6f8; padding:20px;">
+    <div style="max-width:600px; margin:auto; background:white; padding:30px; border-radius:8px;">
+        <h2 style="color:#002147;">You're Invited 🎓</h2>
+
+        <p>Dear {{.FirstName}},</p>
+
+        <p>You are invited to attend <strong>{{.EventName}}</strong>.</p>
+
+        <p>
+            📅 Date: {{.EventDate}} <br>
+            📍 Location: {{.EventLocation}}
+        </p>
+
+        <p>We look forward to seeing you there!</p>
+
+        <br>
+        <p>Warm regards,<br>
+        {{.CompanyName}}</p>
+    </div>
+</body>
+</html>
